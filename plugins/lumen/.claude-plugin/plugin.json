@@ -1,6 +1,6 @@
 {
   "name": "lumen",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Themed Claude Code replies: colored text, tables, code, diagrams and charts, figures, bubbles, tool rows and diff cards in 16 themes",
   "author": {
     "name": "haolun1996"
@@ -58,6 +58,28 @@
         "framed",
         "filled",
         "card"
+      ]
+    },
+    "lineNumbers": {
+      "type": "string",
+      "title": "Code line numbers",
+      "description": "long: line numbers on code blocks over 10 lines. always: on every code block. off: never.",
+      "default": "long",
+      "options": [
+        "long",
+        "always",
+        "off"
+      ]
+    },
+    "codeFold": {
+      "type": "string",
+      "title": "Long code blocks",
+      "description": "closed: blocks over 40 lines start folded to their first 20, with +N more lines to open. open: they start whole, with show less. off: never fold.",
+      "default": "closed",
+      "options": [
+        "closed",
+        "open",
+        "off"
       ]
     },
     "tableStyle": {
@@ -133,10 +155,11 @@
     "promptStyle": {
       "type": "string",
       "title": "Prompt style",
-      "description": "bubble: your prompt on the right in a filled bubble. framed: the same with no fill. wide: a full-width box. bar: an accent bar. chevron: a bold ❯. off: Claude Code's own.",
+      "description": "Your prompts, drawn on the right when the look hugs the text. bubble: a frame with a fill, as wide as the text. solid: the fill to the edges, no frame. framed: the frame alone. wide: a frame across the whole row. bar: a colored ▌ down the left. chevron: a bold ❯ before the first line. off: Claude Code's own.",
       "default": "bubble",
       "options": [
         "bubble",
+        "solid",
         "framed",
         "wide",
         "bar",
@@ -147,13 +170,15 @@
     "replyStyle": {
       "type": "string",
       "title": "Reply style",
-      "description": "auto: bubble while prompts are bubbles, else off. bubble: a framed, filled bubble. solid: filled to the edge. framed: a frame, no fill. off: a dot before the first line.",
-      "default": "auto",
+      "description": "Claude's replies, the same looks as your prompts. bubble: a frame with a fill, as wide as the text. solid: the fill to the edges, no frame. framed: the frame alone. wide: a frame across the whole row. bar: a colored ▌ down the left. chevron: a bold ❯ before the first line. off: a dot before the first line.",
+      "default": "bubble",
       "options": [
-        "auto",
         "bubble",
         "solid",
         "framed",
+        "wide",
+        "bar",
+        "chevron",
         "off"
       ]
     },
@@ -218,6 +243,16 @@
         "full",
         "marks",
         "bar"
+      ]
+    },
+    "runningDot": {
+      "type": "string",
+      "title": "Running dot",
+      "description": "ring: a still ◌ while a tool runs. blink: a ● blinking every half second.",
+      "default": "ring",
+      "options": [
+        "ring",
+        "blink"
       ]
     },
     "commandOutput": {

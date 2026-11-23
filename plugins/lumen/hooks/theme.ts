@@ -157,10 +157,11 @@ const derive = (p: Palette): Theme => {
     diagramText: p.fg,
     diffAdded: p.green,
     diffRemoved: p.red,
-    promptFill: mix(p.bg, p.green, p.dark ? 0.18 : 0.12),
+    promptFill: mix(p.bg, p.green, p.dark ? 0.22 : 0.14),
     promptBorder: p.green,
     promptText: p.fg,
-    replyFill: p.raised,
+    // A clear midnight-blue tint, so a filled bubble reads apart from a frame alone.
+    replyFill: mix(p.bg, p.blue, p.dark ? 0.22 : 0.12),
     replyBorder: p.orange,
     alertNote: p.blue,
     alertTip: p.green,

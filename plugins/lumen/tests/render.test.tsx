@@ -83,7 +83,8 @@ test('the four code styles', () => {
   const src = '```bash\nls -la\n```'
   expect(plain(src, 30, { codeStyle: 'plain' })).toEqual(['  ls -la'])
   expect(plain(src, 30, { codeStyle: 'framed' })[0]).toBe(`╭${'─'.repeat(22)}╮`)
-  expect(plain(src, 30, { codeStyle: 'filled' })).toEqual([' '.repeat(22), ` ls -la${' '.repeat(15)}`, ' '.repeat(22)])
+  // The side cells are full blocks in the fill color: on screen they read as the fill.
+  expect(plain(src, 30, { codeStyle: 'filled' })).toEqual([`█${' '.repeat(20)}█`, `█ls -la${' '.repeat(14)}█`, `█${' '.repeat(20)}█`])
   expect(plain(src, 30, { codeStyle: 'card' })).toHaveLength(5)
   // mono has no fill: filled draws the frame instead.
   expect(plain(src, 30, { codeStyle: 'filled', theme: 'mono' })[0]).toStartWith('╭')

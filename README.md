@@ -40,7 +40,7 @@ Turn either off in `/plugin`; Claude Code's own drawing comes back at once. Don'
 
 ## lumen
 
-`/lumen setup` opens a pane to pick the theme and styles with a sample that redraws as you choose. `/lumen theme <name>` switches theme, `/lumen help` lists everything.
+`/lumen config` opens a pane to pick the theme and styles with a sample that redraws as you choose. `/lumen theme <name>` switches theme, `/lumen help` lists everything.
 
 ### What it draws
 
@@ -48,15 +48,14 @@ Turn either off in `/plugin`; Claude Code's own drawing comes back at once. Don'
 | --- | --- |
 | Themes | `catppuccin-mocha` (default), `dracula`, `nord`, `tokyo-night`, `gruvbox-dark`, `rose-pine`, `everforest`, `github-dark`, `one-dark`, `solarized-dark`, `neon`, `catppuccin-latte`, `gruvbox-light`, `rose-pine-dawn`, `github-light`, `solarized-light`, plus `mono` (bold and dim only) and `random`. Every color slot can be overridden. Themes color what lumen draws; they do not change your terminal's own colors, so pick a dark theme for a dark terminal. |
 | Text | **Bold**, *italic*, ~~strikethrough~~, `inline code`, links; numbers, versions, durations, sizes and percentages in the number color; paths in the path color. Inline `$…$` math shows its symbols (`\rho` as ρ). |
-| Headings, lists, quotes | 4 heading styles (`banner`, `bold`, `underline`, `uppercase`), nested lists, task lists in 4 styles (`checks`, `ticks`, `box`, `progress`), quotes with an accent bar, GitHub alerts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) as colored boxes, footnotes as superscript marks with the notes at the end. |
-| Code blocks | 4 styles: `plain`, `framed` (a rounded box), `filled` (a background), `card` (both). Shell blocks color the command word, `--flags`, strings, `$variables` and `# comments`; `diff` blocks color their `+`/`-` lines. |
+| Headings, lists, quotes | 4 heading styles (`banner`, `bold`, `underline`, `uppercase`), nested lists, task lists in 4 styles (`checks`, `ticks`, `box`, `progress`), quotes with an accent bar, GitHub alerts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) as colored boxes, footnotes as superscript marks with the notes at the end; click a mark to see its note. |
+| Code blocks | 4 styles: `plain`, `framed` (a rounded box), `filled` (a background), `card` (both). Line numbers on blocks over 10 lines, and blocks over 40 lines fold to their first 20 behind `+N more lines` (both settable). Shell blocks color the command word, `--flags`, strings, `$variables` and `# comments`; `diff` blocks color their `+`/`-` lines. |
 | Tables | 4 styles (`box`, `rules`, `grid`, `minimal`), 4 layouts (`classic`, `auto`, `compact`, `stacked` cards), `:---:` alignment, colored numbers, sized to the window with long columns wrapping first. Optional coloring for status, test-result, benchmark, schema, comparison, API and config tables. |
 | Diagrams and charts | ```` ```mermaid ```` flowcharts, sequence, state, class and ER diagrams, `xychart-beta` bar and line charts, pie (a text circle or bars), gantt, quadrant charts, mindmaps, journeys, kanban boards and gitGraphs, drawn as colored text. A diagram too wide for the window stays code with a note saying why. Back-to-back tables and diagrams sit side by side when they fit. |
 | Figures | ```` ```figure ```` blocks draw text pictures as written, colored with `{accent:…}`, `{warn:…}`, `{ok:…}`, `{note:…}`, `{dim:…}`, `{strong:…}`. A figure with a glyph that may draw as an emoji, a tab or broken markup stays code, with a note naming the line. |
 | LaTeX | `$$ … $$` and ```` ```math ```` formulas typeset as pictures in kitty and Ghostty (outside tmux) once `latex` is on and [RaTeX](https://github.com/erweixin/RaTeX)'s renderer is installed as `ratex-render` on your `PATH`. Elsewhere they stay text. |
-| Your prompts | `bubble` on the right like a chat app (default), `framed`, `wide`, `bar`, `chevron` or `off`. `clock` adds when you sent each prompt and when each turn finished. |
-| Replies | `bubble` (with `● Claude` over it), `solid`, `framed` or `off`; `auto` follows the prompt style. |
-| Tool rows | Each call is one row: `Ran npm test`, `Read src/app.ts`, `Edited …`, with a status dot (running, done, failed). Folded groups read `Ran 3 commands, read 2 files · last: …`. 4 row styles (`chat`, `tree-dim`, `tree-bold`, `classic`); `toolOutput` `quiet` hides output under reads and read-only commands, `rows` under every call that worked. |
+| Your prompts and replies | Both take the same looks: `bubble` (default: a frame with a fill), `solid` (fill to the edges), `framed` (frame only), `wide` (a frame across the row), `bar` (a colored ▌), `chevron` (a bold ❯) or `off`, set separately. Your prompts sit on the right under `You ●` in green, replies on the left under `● Claude` in Claude's color. `clock` adds when you sent each prompt and when each turn finished. |
+| Tool rows | Each call is one row: `Ran npm test`, `Read src/app.ts`, `Edited …`, with a status dot (running, done, failed); `runningDot: blink` makes the running dot blink. Folded groups read `Ran 3 commands, read 2 files · last: …`. 4 row styles (`chat`, `tree-dim`, `tree-bold`, `classic`); `toolOutput` `quiet` hides output under reads and read-only commands, `rows` under every call that worked. |
 | Diff cards | Edits draw as diff cards in 4 styles (`card`, `full`, `marks`, `bar`) with the changed words tinted. A file Write creates shows its first 10 lines. Files a shell command changes get cards too: `sed -i`/`perl -i` edits and `>`/`>>`/`tee` writes as diffs, `rm` as `Deleted <path> (N lines)`, `mv` as `Renamed old → new`. Long cards fold behind `+N more lines`. |
 | Turn footer | `✻ Baked for 6m 20s` with the duration in the number color. |
 | Slash commands | Command output that holds markdown (tables, lists, code) is drawn like a reply. |
@@ -91,6 +90,8 @@ Open `/config` and look for the **lumen** rows, or set values in `~/.claude/sett
 | `surfaces` | text. Where lumen draws: all, or a comma-separated list of terminal, desktop, vscode, mobile. The rest use Claude Code's own renderer. | `terminal` |
 | `theme` | `catppuccin-mocha`, `dracula`, `nord`, `tokyo-night`, `gruvbox-dark`, `rose-pine`, `everforest`, `github-dark`, `one-dark`, `solarized-dark`, `neon`, `catppuccin-latte`, `gruvbox-light`, `rose-pine-dawn`, `github-light`, `solarized-light`, `mono`, `random`. The color theme. random picks a dark theme each time the mod loads. | `catppuccin-mocha` |
 | `codeStyle` | `plain`, `framed`, `filled`, `card`. plain: no frame. framed: a rounded box. filled: a background. card: a rounded box on a background. | `plain` |
+| `lineNumbers` | `long`, `always`, `off`. Line numbers on code blocks over 10 lines, on every block, or never. | `long` |
+| `codeFold` | `closed`, `open`, `off`. Blocks over 40 lines start folded to their first 20 (closed) or whole with show less (open), or never fold. | `closed` |
 | `tableStyle` | `box`, `rules`, `grid`, `minimal`. box: every cell boxed. grid: framed, no lines between rows. rules: horizontal rules only. minimal: a rule under the header. | `box` |
 | `tableLayout` | `classic`, `auto`, `compact`, `stacked`. classic: columns share the width. auto: stack rows as cards when the longest words do not fit. compact: columns at their longest word. stacked: always cards. | `classic` |
 | `headingStyle` | `banner`, `bold`, `underline`, `uppercase`. banner: a box around H1, a heavy rule under H2. bold, underline (H1 and H2), uppercase (H1). | `banner` |
@@ -98,14 +99,15 @@ Open `/config` and look for the **lumen** rows, or set values in `~/.claude/sett
 | `taskStyle` | `checks`, `ticks`, `box`, `progress`. checks: [ ] [✓]. ticks: ○ ✓. box: □ ✓. progress: ticks with a done-count bar. | `checks` |
 | `highlightNumbers` | `true`, `false`. Numbers, versions, durations, sizes and percentages in the number color. | `true` |
 | `highlightPaths` | `true`, `false`. File paths in the path color. | `true` |
-| `promptStyle` | `bubble`, `framed`, `wide`, `bar`, `chevron`, `off`. bubble: your prompt on the right in a filled bubble. framed: the same with no fill. wide: a full-width box. bar: an accent bar. chevron: a bold ❯. off: Claude Code's own. | `bubble` |
-| `replyStyle` | `auto`, `bubble`, `solid`, `framed`, `off`. auto: bubble while prompts are bubbles, else off. bubble: a framed, filled bubble. solid: filled to the edge. framed: a frame, no fill. off: a dot before the first line. | `auto` |
+| `promptStyle` | `bubble`, `solid`, `framed`, `wide`, `bar`, `chevron`, `off`. Your prompts, on the right when the look hugs the text. bubble: a frame with a fill, as wide as the text. solid: the fill to the edges, no frame. framed: the frame alone. wide: a frame across the whole row. bar: a colored ▌ down the left. chevron: a bold ❯ before the first line. off: Claude Code's own. | `bubble` |
+| `replyStyle` | `bubble`, `solid`, `framed`, `wide`, `bar`, `chevron`, `off`. Claude's replies, the same looks as your prompts. off: a dot before the first line. | `bubble` |
 | `bubbleLabels` | `small`, `large`, `off`. small: You ● and ● Claude over the bubbles. large: a bigger ⬤ (some terminals draw it wider than one column). off: no labels. | `small` |
 | `clock` | `off`, `24h`, `12h`. Show when you sent each prompt and when each turn finished. | `off` |
 | `toolRows` | `true`, `false`. Draw each tool call as one row (Ran, Read, Edited) with a status dot, and edits as diff cards. | `true` |
 | `toolStyle` | `chat`, `tree-dim`, `tree-bold`, `classic`. chat: dimmed on the right. tree-dim: under the reply with ⎿, dimmed. tree-bold: tree-dim with one-line sentences in bold. classic: bold verb, full brightness. | `chat` |
 | `toolOutput` | `full`, `quiet`, `rows`. full: output as usual. quiet: nothing under reads and read-only commands. rows: nothing under any call that worked (edits keep their diff, failures their error). | `full` |
 | `diffStyle` | `card`, `full`, `marks`, `bar`. card: a rounded box with tinted lines. full: lines tinted across the width. marks: colored + and − only. bar: a colored ▌ before changed lines. | `card` |
+| `runningDot` | `ring`, `blink`. A still ◌ while a tool runs, or a ● blinking every half second. | `ring` |
 | `commandOutput` | `true`, `false`. Draw slash command output that holds markdown (tables, lists, code) like a reply. | `true` |
 | `mermaid` | `true`, `false`. Draw ```mermaid blocks as diagrams and charts. Off keeps them as code. | `true` |
 | `mermaidAscii` | `true`, `false`. Draw diagram lines with + - | instead of box characters. | `false` |

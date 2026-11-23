@@ -4,8 +4,11 @@ export type ThemeOverride = string
 /** When each prompt was sent (ms since the epoch), by its text; the newest kept. */
 export type PromptTimes = Record<string, number>
 
-/** Ids of folded blocks the person opened (a long diff, a new file's lines). */
+/** Ids of folded blocks the person opened (a long diff, a new file's lines, a long code block). */
 export type OpenFolds = string[]
+
+/** The blinking running dot's phase: lit or dark. */
+export type BlinkLit = boolean
 
 /** What `$.lumen.markdown` takes: the surface to draw for, the markdown, the width in columns. */
 export type LumenMarkdownArgs<Surface> = {
@@ -33,6 +36,7 @@ declare module 'claude-code' {
       themeOverride: Shaped<ThemeOverride>
       promptTimes: Shaped<PromptTimes>
       openFolds: Shaped<OpenFolds>
+      blinkLit: Shaped<BlinkLit>
     }
   }
 }

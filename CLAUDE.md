@@ -30,7 +30,7 @@ This repository is a Claude Code marketplace (`haolun1996/claude-tools`) holding
 | `tables/` | Special-table detection and coloring (`decorateTable`), contract in `tables/types.ts`. |
 | `figure.ts`, `latex.ts` | ```` ```figure ```` blocks; RaTeX formulas as images. |
 | `chat.ts`, `rows.ts`, `diff.ts`, `shellwatch.ts` | Bubbles and clock; tool row text; line diff and diff cards; files a shell command changes. |
-| `setup.tsx`, `hints.ts` | `/lumen setup` pane; the model-only hints note. |
+| `config.tsx`, `hints.ts` | `/lumen config` pane; the model-only hints note. |
 
 Everything that draws is a pure function to `Line[]` (arrays of styled `Run`s); only `view.tsx` makes elements. Test pure parts directly.
 

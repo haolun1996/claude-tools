@@ -91,38 +91,76 @@ const picture = (style: Style, lang: string, text: string, width: number, isOpen
   return undefined
 }
 
+const NUMBER_FROM = 10
+const FOLD_FROM = 40
+const FOLD_TO = 20
+
+/** A short stable id for a code block, so its fold state survives redraws. */
+const foldId = (lang: string, text: string) => {
+  let h = 5381
+  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0
+  return `code-${lang}-${(h >>> 0).toString(36)}-${text.length}`
+}
+
 const code = (style: Style, lang: string, text: string, width: number, asCode = false): Line[] => {
   if (!asCode) {
     const drawn = picture(style, lang, text, width, false)
     if (drawn !== undefined) return drawn
   }
   const t = style.theme
-  const raw = text.replace(/\n$/, '').split('\n').map(l => codeLine(t, lang, l.replace(/\t/g, '    ')))
+  const all = text.replace(/\n$/, '').split('\n')
+  const total = all.length
+
+  // Folding: a long block shows its first lines and a button for the rest.
+  const id = foldId(lang, text)
+  const foldable = style.codeFold !== 'off' && total > FOLD_FROM
+  const toggled = style.openFolds?.has(id) === true
+  const isOpen = !foldable || (style.codeFold === 'open' ? !toggled : toggled)
+  const source = isOpen ? all : all.slice(0, FOLD_TO)
+  const raw = source.map(l => codeLine(t, lang, l.replace(/\t/g, '    ')))
+
+  // Line numbers: a dim gutter, blank on a wrapped line's continuation.
+  const numbered = style.lineNumbers === 'always' || (style.lineNumbers === 'long' && total > NUMBER_FROM)
+  const gutter = numbered ? String(total).length + 1 : 0
+  const layout = (room: number): Line[] =>
+    raw.flatMap((l, n) =>
+      hardWrap(l, Math.max(4, room - gutter)).map((part, k) =>
+        numbered ? [{ text: k === 0 ? `${String(n + 1).padStart(gutter - 1)} ` : ' '.repeat(gutter), dim: true, ...(t.codeComment !== undefined ? { color: t.codeComment } : {}) }, ...part] : part,
+      ),
+    )
+  const toggle: Line[] = foldable
+    ? [[{ text: isOpen ? 'show less' : `+${total - FOLD_TO} more lines`, dim: true, action: { kind: 'fold', id } }]]
+    : []
+
   const fill = t.codeFill
   const look = fill === undefined && style.codeStyle === 'filled' ? 'framed' : fill === undefined && style.codeStyle === 'card' ? 'framed' : style.codeStyle
   const border = colored(t.codeBorder, t.codeBorder === undefined ? { dim: true } : {})
 
   if (look === 'plain') {
     const inner = Math.max(MIN_WIDTH, width - 2)
-    return prefix(raw.flatMap(l => hardWrap(l, inner)), [{ text: '  ' }], [{ text: '  ' }])
+    return [...prefix(layout(inner), [{ text: '  ' }], [{ text: '  ' }]), ...prefix(toggle, [{ text: '  ' }], [])]
   }
 
   const room = Math.max(MIN_WIDTH, width - 4)
-  const lines = raw.flatMap(l => hardWrap(l, room))
+  const lines = layout(room)
   const inner = Math.min(room, Math.max(20, ...lines.map(lineWidth)))
 
-  if (look === 'framed') return frame(lines, inner, border)
+  if (look === 'framed') return [...frame(lines, inner, border), ...toggle]
 
   const bg = { bg: fill as string }
-  const filledRow = (l: Line): Line => [{ ...bg, text: ' ' }, ...padLine(l.map(r => ({ ...r, ...bg })), inner, bg), { ...bg, text: ' ' }]
-  const blank: Line = [{ ...bg, text: ' '.repeat(inner + 2) }]
-  if (look === 'filled') return [blank, ...lines.map(filledRow), blank]
+  // Side cells are full blocks in the fill color, so no row opens on a background
+  // (a terminal may stretch that a cell to the left).
+  const side: Run = { text: '█', color: fill as string }
+  const filledRow = (l: Line): Line => [side, ...padLine(l.map(r => ({ ...r, ...bg })), inner, bg), side]
+  const blank: Line = [side, { ...bg, text: ' '.repeat(inner) }, side]
+  if (look === 'filled') return [blank, ...lines.map(filledRow), blank, ...toggle]
 
   // card: the frame, filled inside.
   return [
     [{ ...border, text: `╭${'─'.repeat(inner + 2)}╮` }],
     ...[blank, ...lines.map(filledRow), blank].map(l => [{ ...border, text: '│' }, ...l, { ...border, text: '│' }]),
     [{ ...border, text: `╰${'─'.repeat(inner + 2)}╯` }],
+    ...toggle,
   ]
 }
 

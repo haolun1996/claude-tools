@@ -140,3 +140,24 @@ export const hardWrap = (line: Line, max: number): Line[] => {
   }
   return out
 }
+
+/** A line cut to `max` columns on one row, ending in … when anything was cut. */
+export const truncateLine = (line: Line, max: number): Line => {
+  if (lineWidth(line) <= max) return line
+  const out: Line = []
+  let used = 0
+  for (const run of line) {
+    let text = ''
+    for (const ch of run.text) {
+      const w = charWidth(ch)
+      if (used + w > max - 1) break
+      text += ch
+      used += w
+    }
+    if (text !== '') out.push({ ...run, text })
+    if (used >= max - 1 || text.length < run.text.length) break
+  }
+  const last = out[out.length - 1]
+  out.push({ text: '…', ...(last?.color !== undefined ? { color: last.color } : {}), ...(last?.dim ? { dim: true } : {}) })
+  return out
+}

@@ -10,14 +10,19 @@ export const HEADING_STYLES = ['banner', 'bold', 'underline', 'uppercase'] as co
 export const LIST_MARKERS = ['dots', 'dash'] as const
 export const TASK_STYLES = ['checks', 'ticks', 'box', 'progress'] as const
 export const SURFACES = ['terminal', 'desktop', 'vscode', 'mobile'] as const
-export const PROMPT_STYLES = ['bubble', 'framed', 'wide', 'bar', 'chevron', 'off'] as const
-export const REPLY_STYLES = ['auto', 'bubble', 'solid', 'framed', 'off'] as const
+/** The looks your prompts and Claude's replies share. */
+export const CHAT_STYLES = ['bubble', 'solid', 'framed', 'wide', 'bar', 'chevron', 'off'] as const
+export const PROMPT_STYLES = CHAT_STYLES
+export const REPLY_STYLES = CHAT_STYLES
 export const BUBBLE_LABELS = ['large', 'small', 'off'] as const
 export const CLOCKS = ['off', '24h', '12h'] as const
 export const TOOL_STYLES = ['chat', 'tree-dim', 'tree-bold', 'classic'] as const
 export const TOOL_OUTPUTS = ['full', 'quiet', 'rows'] as const
 export const DIFF_STYLES = ['card', 'full', 'marks', 'bar'] as const
 export const PIE_STYLES = ['round', 'bars'] as const
+export const RUNNING_DOTS = ['ring', 'blink'] as const
+export const LINE_NUMBERS = ['long', 'always', 'off'] as const
+export const CODE_FOLDS = ['closed', 'open', 'off'] as const
 
 export const SPECIAL_CHOICES = {
   statusMatrix: ['off', 'color', 'summary', 'group'],
@@ -37,7 +42,7 @@ export type ListMarker = (typeof LIST_MARKERS)[number]
 export type TaskStyle = (typeof TASK_STYLES)[number]
 export type Surface = (typeof SURFACES)[number]
 export type PromptStyle = (typeof PROMPT_STYLES)[number]
-export type ReplyStyle = Exclude<(typeof REPLY_STYLES)[number], 'auto'>
+export type ReplyStyle = (typeof REPLY_STYLES)[number]
 export type BubbleLabels = (typeof BUBBLE_LABELS)[number]
 export type Clock = (typeof CLOCKS)[number]
 export type ToolStyle = (typeof TOOL_STYLES)[number]
@@ -70,7 +75,15 @@ export type Style = {
   toolStyle: ToolStyle
   toolOutput: ToolOutput
   diffStyle: DiffStyle
+  /** A running tool's dot: a still ◌, or a ● blinking every half second. */
+  runningDot: (typeof RUNNING_DOTS)[number]
   commandOutput: boolean
+  /** Line numbers in code blocks: on blocks over 10 lines, always, or never. */
+  lineNumbers: (typeof LINE_NUMBERS)[number]
+  /** Code blocks over 40 lines: start folded to 20, start whole with "show less", or never fold. */
+  codeFold: (typeof CODE_FOLDS)[number]
+  /** Folds the person opened (or, with codeFold open, closed), for this drawing. */
+  openFolds?: ReadonlySet<string>
   // Phase 3: diagrams
   mermaid: boolean
   mermaidAscii: boolean
@@ -112,7 +125,6 @@ export const styleOf = (options: Readonly<Record<string, unknown>>, themeOverrid
     if (color !== undefined) theme[token] = color
   }
   const promptStyle = oneOf(PROMPT_STYLES, options.promptStyle, 'bubble')
-  const replyChoice = oneOf(REPLY_STYLES, options.replyStyle, 'auto')
   const special = Object.fromEntries(
     (Object.keys(SPECIAL_CHOICES) as (keyof SpecialOptions)[]).map(k => [k, oneOf(SPECIAL_CHOICES[k] as readonly string[], options[k], 'off')]),
   ) as SpecialOptions
@@ -134,7 +146,8 @@ export const styleOf = (options: Readonly<Record<string, unknown>>, themeOverrid
     highlightNumbers: flag(options.highlightNumbers, true),
     highlightPaths: flag(options.highlightPaths, true),
     promptStyle,
-    replyStyle: replyChoice === 'auto' ? (promptStyle === 'bubble' ? 'bubble' : 'off') : replyChoice,
+    // A value saved before (such as the old `auto`) that is no longer offered reads as bubble.
+    replyStyle: oneOf(REPLY_STYLES, options.replyStyle, 'bubble'),
     bubbleLabels: oneOf(BUBBLE_LABELS, options.bubbleLabels, 'small'),
     clock: oneOf(CLOCKS, options.clock, 'off'),
     toolRows: flag(options.toolRows, true),
@@ -142,6 +155,9 @@ export const styleOf = (options: Readonly<Record<string, unknown>>, themeOverrid
     toolOutput: oneOf(TOOL_OUTPUTS, options.toolOutput, 'full'),
     diffStyle: oneOf(DIFF_STYLES, options.diffStyle, 'card'),
     commandOutput: flag(options.commandOutput, true),
+    runningDot: oneOf(RUNNING_DOTS, options.runningDot, 'ring'),
+    lineNumbers: oneOf(LINE_NUMBERS, options.lineNumbers, 'long'),
+    codeFold: oneOf(CODE_FOLDS, options.codeFold, 'closed'),
     mermaid: flag(options.mermaid, true),
     mermaidAscii: flag(options.mermaidAscii, false),
     pieStyle: oneOf(PIE_STYLES, options.pieStyle, 'round'),

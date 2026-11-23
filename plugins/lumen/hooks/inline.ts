@@ -6,8 +6,13 @@ import { isOpenableLink, pathHref } from './links'
 import type { Style } from './options'
 import { INLINE_MATH, mathText } from './prepare'
 
+/** What pressing a run does: show a footnote's text, or open or close a folded block. */
+export type RunAction = { kind: 'note'; text: string } | { kind: 'fold'; id: string }
+
 export type Run = {
   text: string
+  /** Makes the run a button: the view calls back with this when it is pressed. */
+  action?: RunAction
   color?: string
   bg?: string
   bold?: boolean

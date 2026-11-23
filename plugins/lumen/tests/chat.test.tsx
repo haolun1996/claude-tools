@@ -5,6 +5,7 @@ import { formatDuration, formatTime } from '../hooks/chat'
 import { styleOf } from '../hooks/options'
 import { groupSummary, isReadOnlyCommand } from '../hooks/rows'
 import { planOf } from '../hooks/shellwatch'
+import { chatPreview } from '../hooks/config'
 
 const text = (lines: { text: string }[][]) => lines.map(l => l.map(r => r.text).join(''))
 
@@ -108,4 +109,56 @@ test('durations and times', () => {
   expect(formatTime(at, at, 480, '24h')).toBe('14:05')
   expect(formatTime(at, at, 480, '12h')).toBe('2:05 PM')
   expect(formatTime(at, at + 86_400_000 * 2, 480, '24h')).toBe('Nov 16 14:05')
+})
+
+test('your prompt draws in the normal view too, not only under ctrl+o', async ($, on) => {
+  start(on)
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ plugin: 'lumen', component: 'UserMessage', requestId: 'u3', props: { text: 'hello', origin: { kind: 'composer' }, isExpanded: false }, surface: 'terminal' })
+  expect((await ui.findAll({ type: 'Text' })).map(t => t.text)).toContain('You ●')
+  await ui.unmount()
+})
+
+test('a bubble reply is filled and a framed one is not', () => {
+  const filled = chatPreview(styleOf({ replyStyle: 'bubble' }), 60).flat().filter(r => r.bg !== undefined)
+  const framed = chatPreview(styleOf({ replyStyle: 'framed', promptStyle: 'bar' }), 60).flat().filter(r => r.bg !== undefined)
+  expect(filled.length).toBeGreaterThan(0)
+  expect(framed).toHaveLength(0)
+})
+
+test('a tool row stays one line, cut with … at the full width', async ($, on) => {
+  start(on)
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const long = `npm run build -- ${'--flag '.repeat(30)}`
+  const ui = await $.ui.mount({
+    plugin: 'lumen', component: 'ToolUse', requestId: 't9',
+    props: { tool_use_id: 't9', tool: 'Bash', input: { command: long }, isRunning: false, isErrored: false, isInterrupted: false },
+    surface: 'terminal', viewport: { columns: 80, rows: 40 },
+  } as never)
+  const rows = (await ui.findAll({ type: 'Text' })).map(t => t.text).filter(t => t.startsWith('● Ran'))
+  expect(rows).toHaveLength(1)
+  expect(rows[0]?.endsWith('…')).toBe(true)
+  expect(rows[0]?.length).toBe(78)
+  await ui.unmount()
+})
+
+test('prompts and replies share the seven looks, each drawn the same way', () => {
+  const looks = ['bubble', 'solid', 'framed', 'wide', 'bar', 'chevron'] as const
+  for (const look of looks) {
+    const lines = chatPreview(styleOf({ promptStyle: look, replyStyle: look, bubbleLabels: 'off' }), 50).map(l => l.map(r => r.text).join('').trim())
+    const gap = lines.indexOf('')
+    const prompt = lines.slice(0, gap)
+    const reply = lines.slice(gap + 1)
+    // The same frame glyphs open both sides.
+    expect(prompt[0]?.[0]).toBe(reply[0]?.[0])
+    if (look === 'bar') expect(prompt[0]).toStartWith('▌')
+    if (look === 'chevron') expect(reply[0]).toStartWith('❯')
+    if (look === 'solid') expect(reply[0]).toStartWith('▄')
+  }
+})
+
+test('no solid row opens on a background cell, so none sticks out past the edges', () => {
+  const lines = chatPreview(styleOf({ promptStyle: 'bar', replyStyle: 'solid', bubbleLabels: 'off' }), 50)
+  const reply = lines.slice(lines.findIndex(l => l.length === 0) + 1)
+  for (const l of reply) expect(l[0]?.bg).toBeUndefined()
 })

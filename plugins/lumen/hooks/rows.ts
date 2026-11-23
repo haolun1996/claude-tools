@@ -70,10 +70,12 @@ export const describe = (style: Style, cwd: string, tool: string, input: unknown
   }
 }
 
-export const dot = (style: Style, status: Status): Run => {
+/** The status dot; `isLit` is the blinking dot's phase (runningDot blink), on or off. */
+export const dot = (style: Style, status: Status, isLit = true): Run => {
   const t = style.theme
   switch (status) {
     case 'running':
+      if (style.runningDot === 'blink') return { text: isLit ? '●' : ' ', ...(t.accent ? { color: t.accent } : {}) }
       return { text: '◌', ...(t.accent ? { color: t.accent } : {}) }
     case 'failed':
       return { text: '●', ...(t.diffRemoved ? { color: t.diffRemoved } : { bold: true }) }
@@ -85,12 +87,12 @@ export const dot = (style: Style, status: Status): Run => {
 }
 
 /** One call as a single row: status dot, verb, target, a failure note. */
-export const rowLine = (style: Style, status: Status, verb: string, target: Run[]): Line => {
+export const rowLine = (style: Style, status: Status, verb: string, target: Run[], isLit = true): Line => {
   const t = style.theme
   const strongVerb = style.toolStyle === 'classic'
   const tail: Run[] =
     status === 'failed' ? [{ text: ' · failed', ...(t.codeFlag ? { color: t.codeFlag } : {}) }] : status === 'interrupted' ? [{ text: ' · interrupted', dim: true }] : []
-  return [dot(style, status), { text: ' ' }, { text: verb, ...(strongVerb ? { bold: true } : {}) }, ...(target.length > 0 ? [{ text: ' ' }, ...target] : []), ...tail]
+  return [dot(style, status, isLit), { text: ' ' }, { text: verb, ...(strongVerb ? { bold: true } : {}) }, ...(target.length > 0 ? [{ text: ' ' }, ...target] : []), ...tail]
 }
 
 type Tally = { ran: number; read: number; searched: number; edited: number; fetched: number; other: number }
