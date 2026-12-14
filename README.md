@@ -4,8 +4,9 @@ Claude Code mods by haolun1996, in one marketplace:
 
 - **lumen** redraws Claude Code's chat in color. Replies get themed text, tables, code blocks, mermaid diagrams and charts, text figures and typeset math. Prompts and replies sit in chat bubbles, tool calls draw as one-line rows, and edits draw as diff cards. 16 themes plus `mono`.
 - **subagent-changes** adds a pane beside the chat that lists every subagent the session starts, with each file it added, modified, deleted or renamed and the lines that changed.
+- **image-view** shows the images you paste as thumbnails above the prompt, instead of bare `[Image #1]` tags.
 
-Each is a separate plugin: install either one or both.
+Each is a separate plugin: install any of them.
 
 ## Install
 
@@ -19,12 +20,17 @@ At the prompt of a Claude Code terminal session:
 /plugin install subagent-changes --marketplace haolun1996/claude-tools
 ```
 
+```
+/plugin install image-view --marketplace haolun1996/claude-tools
+```
+
 Answer `y` to add the marketplace, then press Enter for the user scope. Or add the marketplace once and install by name:
 
 ```
 /plugin marketplace add haolun1996/claude-tools
 /plugin install lumen@claude-tools
 /plugin install subagent-changes@claude-tools
+/plugin install image-view@claude-tools
 ```
 
 From a shell:
@@ -32,6 +38,7 @@ From a shell:
 ```bash
 claude plugin install lumen --marketplace haolun1996/claude-tools
 claude plugin install subagent-changes --marketplace haolun1996/claude-tools
+claude plugin install image-view --marketplace haolun1996/claude-tools
 ```
 
 In the desktop app, where `/plugin` does not run: click + next to the prompt box, then Plugins, Add marketplace with `haolun1996/claude-tools`, then Add plugin.
@@ -171,15 +178,45 @@ A **Subagent changes** pane opens beside the chat (from about 144 columns; `/sub
 - Changes come from a subagent's `Write`, `Edit` and `NotebookEdit` calls, and its shell `rm`, `unlink`, `rmdir`, `git rm`, `mv` and `git mv`. Globs, scripts and other shell edits are not tracked.
 - `/subagent-changes clear` empties the log.
 
+## image-view
+
+Paste one or more images and a row of thumbnails sits above the prompt, each under the number of its tag:
+
+```
+╭────────────────────────╮ ╭────────────╮
+│                        │ │            │
+│      (screenshot)      │ │  (photo)   │
+│                        │ │            │
+│           #1           │ │     #2     │
+╰────────────────────────╯ ╰────────────╯
+❯ why is the header misaligned here [Image #1] vs [Image #2]
+```
+
+- Thumbnails appear as soon as you paste (the prompt is read every 200ms, since a paste raises no edit event), keep their picture's shape, and shrink to fit the space above the prompt. Too many end the row with `+N`.
+- The row clears when the prompt is sent or the tags are deleted.
+- Click a tile's `#n` (or `ctrl+x tab` to the row, Tab to it, Enter) to open the paste in the system viewer: Preview on macOS, `xdg-open` on Linux, Explorer on Windows.
+
+**Pictures or half blocks.** Claude Code draws real pictures in kitty (0.28+) and Ghostty, outside tmux and screen and outside background sessions, or anywhere with `CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1`. Everywhere else image-view decodes the PNG itself and draws it in colored half blocks (`▀`). The **Thumbnail renderer** row in `/config` (`renderer`: `auto`, `image`, `blocks`) or `CLAUDE_IMAGE_VIEW_RENDERER=image|blocks` overrides the guess, for a terminal that looks like kitty but isn't, or one that is but isn't trusted by name.
+
+**Real pictures in other terminals.** Some terminals draw kitty graphics but aren't trusted by name, so they get half blocks; Rex is one. To get real pictures there, turn terminal images on in `~/.claude/settings.json` and start a new session:
+
+```json
+"env": { "CLAUDE_CODE_FORCE_TERMINAL_IMAGES": "1" }
+```
+
+Only do this if every terminal you run Claude Code in supports the kitty protocol's Unicode placeholders. One that doesn't, such as VS Code's, then shows a grid of colored squares instead of half blocks.
+
+**What it runs and reads.** No network. It reads the prompt box, lists Claude Code's temp folder (`$CLAUDE_CODE_TMPDIR`, else `/tmp`, `/claude-<uid>`; `%TEMP%\claude` on Windows) to find the session's paste cache, and reads each pasted image (up to the 4 MiB read limit). It runs `id -u` once; a non-PNG paste (WebP, JPEG, HEIC, ...) is converted once with macOS's `sips` into one PNG beside the cache. A click runs `uname -s` once, then `open`, `xdg-open` or `explorer.exe` on that one paste. Off macOS a non-PNG paste shows `no preview`. The desktop app previews pastes itself, so image-view draws only in the terminal.
+
 ## Develop
 
 ```bash
 git clone https://github.com/haolun1996/claude-tools
-claude --plugin-dir ./claude-tools/plugins/lumen --plugin-dir ./claude-tools/plugins/subagent-changes
+claude --plugin-dir ./claude-tools/plugins/lumen --plugin-dir ./claude-tools/plugins/subagent-changes --plugin-dir ./claude-tools/plugins/image-view
 ```
 
 Edits hot-reload in that session. Before a commit run `claude plugin validate plugins/<name>`, `claude plugin test plugins/<name>` and a type-check (see CLAUDE.md).
 
 ## License
 
-[MIT](LICENSE). Theme palettes are credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE). Theme palettes and image-view's origin are credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

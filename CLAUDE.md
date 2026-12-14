@@ -1,11 +1,12 @@
 # CLAUDE.md
 
-This repository is a Claude Code marketplace (`haolun1996/claude-tools`) holding two mods (plugins of function hooks):
+This repository is a Claude Code marketplace (`haolun1996/claude-tools`) holding three mods (plugins of function hooks):
 
 - `plugins/lumen`: redraws replies, prompts, tool rows, diffs and the turn footer in themed colors.
 - `plugins/subagent-changes`: a pane listing each subagent and the files it changed.
+- `plugins/image-view`: thumbnails of pasted images in the `AbovePrompt` band (a rewrite of jarrodwatts/claude-image-view).
 
-`.claude-plugin/marketplace.json` lists both. Each plugin has `.claude-plugin/plugin.json` (with `userConfig` settings), `hooks/hooks.json` naming one module, `hooks/register.tsx`, a `types/index.d.ts` contract and `tests/`.
+`.claude-plugin/marketplace.json` lists all three. Each plugin has `.claude-plugin/plugin.json` (with `userConfig` settings), `hooks/hooks.json` naming one module, `hooks/register.tsx`, a `types/index.d.ts` contract and `tests/`.
 
 ## Sandbox rules (the engine refuses a module that breaks them)
 
@@ -34,6 +35,16 @@ This repository is a Claude Code marketplace (`haolun1996/claude-tools`) holding
 
 Everything that draws is a pure function to `Line[]` (arrays of styled `Run`s); only `view.tsx` makes elements. Test pure parts directly.
 
+## image-view layout (`plugins/image-view/hooks`)
+
+| File | Role |
+| --- | --- |
+| `register.tsx` | Polls the draft every 200ms (a paste raises no `prompt.edit`), finds and converts pastes, writes the `images` atom, draws the band; the `#n` button opens the paste. |
+| `find.ts` | `[Image #n]` tags, Claude Code's temp folder, a paste's file by number. |
+| `fit.ts` | Tile sizes: aspect kept, the row fits `maxRows` x `bodyColumns`, `+N` for the rest. |
+| `terminal.ts` | Whether Claude Code's `Image` draws a picture here (its rule, from the environment), and the `renderer` setting. |
+| `png.ts`, `blocks.ts` | PNG header and a small inflate + decoder to a 96px thumbnail; thumbnail to `Raster` half-block cells. |
+
 ## Checks before committing
 
 ```bash
@@ -41,6 +52,8 @@ claude plugin validate plugins/lumen
 claude plugin test plugins/lumen
 claude plugin validate plugins/subagent-changes
 claude plugin test plugins/subagent-changes
+claude plugin validate plugins/image-view
+claude plugin test plugins/image-view
 ```
 
 Type-check with `tsc -p plugins/<name>` once Claude Code has laid `.claude-plugin/types/` (it does when the plugin loads from `--plugin-dir`; that folder is git-ignored).

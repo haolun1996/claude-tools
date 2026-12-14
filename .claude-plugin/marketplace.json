@@ -3,7 +3,7 @@
   "owner": {
     "name": "haolun1996"
   },
-  "description": "lumen (themed Claude Code replies, diagrams and tool rows) and subagent-changes (a pane of every file each subagent changed)",
+  "description": "lumen (themed Claude Code replies, diagrams and tool rows), subagent-changes (a pane of every file each subagent changed) and image-view (thumbnails of pasted images above the prompt)",
   "plugins": [
     {
       "name": "lumen",
@@ -14,6 +14,11 @@
       "name": "subagent-changes",
       "source": "./plugins/subagent-changes",
       "description": "A pane beside the chat listing each subagent and the files it added, modified, deleted or renamed"
+    },
+    {
+      "name": "image-view",
+      "source": "./plugins/image-view",
+      "description": "Thumbnails of the images you paste, in a row above the prompt instead of bare [Image #1] tags"
     }
   ]
 }

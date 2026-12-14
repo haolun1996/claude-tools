@@ -1,0 +1,22 @@
+{
+  "name": "image-view",
+  "version": "0.1.1",
+  "description": "Thumbnails of the images you paste, in a row above the prompt instead of bare [Image #1] tags; click a number to open the paste",
+  "author": {
+    "name": "haolun1996"
+  },
+  "homepage": "https://github.com/haolun1996/claude-tools",
+  "repository": "https://github.com/haolun1996/claude-tools",
+  "license": "MIT",
+  "keywords": ["images", "paste", "preview", "thumbnails", "mod", "terminal"],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "renderer": {
+      "type": "string",
+      "title": "Thumbnail renderer",
+      "description": "auto: real pictures where Claude Code draws them (kitty, Ghostty), colored half blocks elsewhere. image: always real pictures. blocks: always half blocks.",
+      "default": "auto",
+      "options": ["auto", "image", "blocks"]
+    }
+  }
+}
