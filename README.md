@@ -1,10 +1,11 @@
 # claude-tools
 
-Claude Code mods by haolun1996, in one marketplace:
+Claude Code mods and plugins by haolun1996, in one marketplace:
 
 - **lumen** redraws Claude Code's chat in color. Replies get themed text, tables, code blocks, mermaid diagrams and charts, text figures and typeset math. Prompts and replies sit in chat bubbles, tool calls draw as one-line rows, and edits draw as diff cards. 16 themes plus `mono`.
 - **subagent-changes** adds a pane beside the chat that lists every subagent the session starts, with each file it added, modified, deleted or renamed and the lines that changed.
 - **image-view** shows the images you paste as thumbnails above the prompt, instead of bare `[Image #1]` tags.
+- **hlstack** walks a project's screens like a person (web in headless Chrome, Android over adb), files every bug with before/after screenshots, fixes defects with a test, and tracks it all on a local bug board that opens with each session. See [plugins/hlstack/README.md](plugins/hlstack/README.md).
 
 Each is a separate plugin: install any of them.
 
@@ -24,6 +25,10 @@ At the prompt of a Claude Code terminal session:
 /plugin install image-view --marketplace haolun1996/claude-tools
 ```
 
+```
+/plugin install hlstack --marketplace haolun1996/claude-tools
+```
+
 Answer `y` to add the marketplace, then press Enter for the user scope. Or add the marketplace once and install by name:
 
 ```
@@ -31,6 +36,7 @@ Answer `y` to add the marketplace, then press Enter for the user scope. Or add t
 /plugin install lumen@claude-tools
 /plugin install subagent-changes@claude-tools
 /plugin install image-view@claude-tools
+/plugin install hlstack@claude-tools
 ```
 
 From a shell:
@@ -39,6 +45,7 @@ From a shell:
 claude plugin install lumen --marketplace haolun1996/claude-tools
 claude plugin install subagent-changes --marketplace haolun1996/claude-tools
 claude plugin install image-view --marketplace haolun1996/claude-tools
+claude plugin install hlstack --marketplace haolun1996/claude-tools
 ```
 
 In the desktop app, where `/plugin` does not run: click + next to the prompt box, then Plugins, Add marketplace with `haolun1996/claude-tools`, then Add plugin.

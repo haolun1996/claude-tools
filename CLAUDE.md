@@ -6,7 +6,11 @@ This repository is a Claude Code marketplace (`haolun1996/claude-tools`) holding
 - `plugins/subagent-changes`: a pane listing each subagent and the files it changed.
 - `plugins/image-view`: thumbnails of pasted images in the `AbovePrompt` band (a rewrite of jarrodwatts/claude-image-view).
 
-`.claude-plugin/marketplace.json` lists all three. Each plugin has `.claude-plugin/plugin.json` (with `userConfig` settings), `hooks/hooks.json` naming one module, `hooks/register.tsx`, a `types/index.d.ts` contract and `tests/`.
+And one regular plugin, not a mod:
+
+- `plugins/hlstack`: two skills (`walk`, `walk-setup`) and a SessionStart command hook (`hooks/hooks.json`) that opens the bug board. Plain Node scripts (`b.mjs`, `board.mjs`), so the sandbox rules below do not apply to it; see its README. Check with `claude plugin validate plugins/hlstack`.
+
+`.claude-plugin/marketplace.json` lists all four. Each mod has `.claude-plugin/plugin.json` (with `userConfig` settings), `hooks/hooks.json` naming one module, `hooks/register.tsx`, a `types/index.d.ts` contract and `tests/`.
 
 ## Sandbox rules (the engine refuses a module that breaks them)
 

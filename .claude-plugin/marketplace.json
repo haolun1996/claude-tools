@@ -3,7 +3,7 @@
   "owner": {
     "name": "haolun1996"
   },
-  "description": "lumen (themed Claude Code replies, diagrams and tool rows), subagent-changes (a pane of every file each subagent changed) and image-view (thumbnails of pasted images above the prompt)",
+  "description": "lumen (themed Claude Code replies, diagrams and tool rows), subagent-changes (a pane of every file each subagent changed), image-view (thumbnails of pasted images above the prompt) and hlstack (hands-on screen QA with a bug board)",
   "plugins": [
     {
       "name": "lumen",
@@ -19,6 +19,11 @@
       "name": "image-view",
       "source": "./plugins/image-view",
       "description": "Thumbnails of the images you paste, in a row above the prompt instead of bare [Image #1] tags"
+    },
+    {
+      "name": "hlstack",
+      "source": "./plugins/hlstack",
+      "description": "Walk a project's screens like a person, file bugs with before/after screenshots, fix them with a test, and track them on a local bug board"
     }
   ]
 }
