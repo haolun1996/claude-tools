@@ -47,8 +47,8 @@ Each project keeps its cards and settings in its own `.hlstack/`; the board list
 .hlstack/
   walk.md            settings the walk skill reads (hosts, accounts, devices, checks, Repos:, Test data:)
   rules/             conventions; index.md maps file globs → rule files
-  docs/              checklist.md (detected stack + dimensions swept), requirements.md (✓ / ✗ / ?), flows/
-  atlas/             screens.md (screen → URL → code → screenshot → last walked), sync-matrix.md
+  docs/              checklist.md (detected stack + dimensions swept), requirements.md (✓ / ✗ / ?)
+  atlas/             screens.md (screen → URL → code → screenshot → last walked)
   bugs/<run>/        one folder per walk: README index, walkthrough screenshots, bug-N/ (bug.md, verified/)
 ```
 

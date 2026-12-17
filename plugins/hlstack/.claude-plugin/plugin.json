@@ -1,6 +1,6 @@
 {
   "name": "hlstack",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Walk a project's screens like a person (web in headless Chrome, Android over adb), file every bug with before/after shots, fix defects with a test, and track it all on a local bug board that opens with each session",
   "author": {
     "name": "haolun1996"
@@ -8,5 +8,13 @@
   "homepage": "https://github.com/haolun1996/claude-tools",
   "repository": "https://github.com/haolun1996/claude-tools",
   "license": "MIT",
-  "keywords": ["qa", "testing", "screenshots", "bugs", "kanban", "android", "chrome"]
+  "keywords": [
+    "qa",
+    "testing",
+    "screenshots",
+    "bugs",
+    "kanban",
+    "android",
+    "chrome"
+  ]
 }

@@ -178,8 +178,6 @@ Everything else is a DEFECT: fix it.
    - new screen: add a row; gone from the app: delete the row
    - not walked this run: leave it; its Walked date shows how fresh it is
 3. **Requirements:** every new `?` line has a screenshot path; tell the user how many wait.
-   If the project keeps behaviour notes (`.hlstack/docs/flows/*.md`) or a sync matrix
-   (`.hlstack/atlas/sync-matrix.md`), refresh the parts for the areas walked and date the change.
 4. **Checks**, once, at the end: the commands in `walk.md`, in order, each run from its app's
    path (the "Apps in this repo" table), respecting its notes (e.g. a shared test database
    means one test run at a time).

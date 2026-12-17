@@ -24,9 +24,7 @@ exists and only proposes what is new or changed.
     index.md  stack.md  <area>.md …
   docs/checklist.md      the detected stack and the dimensions swept (re-runs start here)
   docs/requirements.md   behaviour rules, one line each, status ✓ / ✗ / ?
-  docs/flows/            optional behaviour notes per surface
   atlas/screens.md       screen-map skeleton               (templates/screens.md in `walk`)
-  atlas/sync-matrix.md    optional: what reaches where between surfaces
 ```
 
 Everything the user must look at is asked with AskUserQuestion in batches of at most ten,
@@ -139,7 +137,7 @@ or route file, or widget file), leave Screenshot and Walked empty. Pick the colu
 Nothing updates `.hlstack/` on its own; two things make ordinary coding sessions do it:
 
 - **A standing rule in `CLAUDE.md`** (add it next to the stack line if missing): a change that
-  alters behaviour a `✓` requirement, a flow note or a sync-matrix row describes, or that
+  alters behaviour a `✓` requirement describes, or that
   moves/renames code a screen-map row names, updates that line in the SAME change.
 - **A reminder hook.** Copy `<skill dir>/../walk/hooks/cited.sh` (the `walk` skill sits beside this one) to
   `.hlstack/hooks/cited.sh`, then — after asking the user, since it edits their settings — add
